@@ -17,8 +17,32 @@ from support import (MODEL, SYSTEM_PROMPT, call_local, execute_tool, mcp_client,
 MAX_TOOL_CALLS = 8  # Larkspur's own build capped the loop here; then a human takes over.
 
 TONE_ADDENDUM = ""                       # ✏️ Build 4, step 4.1, intelligence goal
-EXTRA_TOOLS: List[Dict[str, Any]] = []   # ✏️ Build 2, step 2.1: schemas for the tools you add
-LOCAL_TOOLS: Dict[str, Any] = {}         # ✏️ Build 2, step 2.1: the functions behind them
+EXTRA_TOOLS: List[Dict[str, Any]] = [
+    {
+        "name": "next_available_day",
+        "description": (
+            "Find the earliest date that still has a free seat on a "
+            "route, looking past the original travel day. Use this "
+            "when the customer asks when they can fly, or the first "
+            "or soonest day they can travel, especially after a "
+            "cancellation. Unlike search_alternatives, which only "
+            "lists flights on the same day, this looks forward to "
+            "the first day with an open seat. Read the booking and "
+            "the flight status first, to get the route and the date."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "origin": {"type": "string", "description": "3-letter airport code the customer departs from, e.g. BNA"},
+                "dest":   {"type": "string", "description": "3-letter airport code the customer is flying to, e.g. DEN"},
+                "date":   {"type": "string", "description": "The original travel date, YYYY-MM-DD, e.g. 2025-05-07"},
+                "cabin":  {"type": "string", "description": "Y for economy, J for business. Defaults to Y"},
+            },
+            "required": ["origin", "dest", "date"],
+        },
+    },
+]   # ✏️ Build 2, step 2.1: schemas for the tools you add
+LOCAL_TOOLS: Dict[str, Any] = {"next_available_day": next_available_day}         # ✏️ Build 2, step 2.1: the functions behind them
 
 
 def text_of(response) -> str:
