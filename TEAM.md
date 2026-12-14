@@ -11,6 +11,10 @@ teammate, starting with `- `. Commit the file once. Nobody else changes it.
 The review reads these names. Nothing else comes off the list. Your team still
 decides in the moment who does what.
 
-- <Name>
-- <Name>
-- <Name>
+- Pankaj Kumar Singh
+- Prashant Gupta
+- Vaibhav Mahajan
+- Atul Pandey
+- Vandana Lalit
+- Sahil Nagpal
+- Aarti
