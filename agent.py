@@ -68,7 +68,7 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
     answer = ""
     turns = 1
     while response.stop_reason == "tool_use" and turns < MAX_TOOL_CALLS:
-        messages.append({"role": "assistant", "content": text_of(response)})
+        messages.append({"role": "assistant", "content": response.content})
         messages.append({"role": "user", "content": tool_results(response)})
         answer = text_of(response)
         response = client.messages.create(
@@ -76,6 +76,10 @@ def run_agent(pnr: str, last_name: str, message: str) -> str:            # ✏�
             thinking={"type": "adaptive"}, tools=tools, messages=messages,
         )
         turns += 1
+        
+    for block in response.content:
+        if block.type == "text":
+            answer = block.text
 
     return answer
 
@@ -126,7 +130,11 @@ def build_tools() -> List[Dict[str, Any]]:                 # ✏️ Build 1, ste
         },
         {
             "name": "search_alternatives",
-            "description": "search",
+            "description": "Find other flights the passenger can switch to: same route, same day, same "
+    "cabin, with enough seats for everyone on the booking. Use this only after "
+    "get_flight_status shows the flight is delayed or cancelled. Returns up to 7 "
+    "flights, each with an option_id to pass to hold_seat. Only offer flights "
+    "from this list.",
             "input_schema": {
                 "type": "object",
                 "properties": {"pnr": {"type": "string"}},
